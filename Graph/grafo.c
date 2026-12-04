@@ -37,6 +37,8 @@ Grafo *criarGrafo(int size)
 
     novo->num_arestas = 0;
 
+    printf("\nV => (peso, destino) -> ...\n\n");
+
     return novo;
 }
 
@@ -101,6 +103,54 @@ int criaRelacao(Grafo *g, int v1, int v2, int p)
     return 0;
 }
 
+int removerVertice(Grafo* g, int v)
+{
+    if (g == NULL || g->lista == NULL)
+        return 0;
+
+    No* atual, *aux, *ant;
+
+    for (int i = 0; i < g->GRF_SIZE; i++)
+    {
+        atual = g->lista[i];
+        ant = NULL;
+        //Remove o vertice das listas de adjacencias dos outros vertices
+        while(atual != NULL)
+        {
+            if (atual->destino == v)
+            {
+                if (ant == NULL)
+                    g->lista[i] = atual->prox;
+                else
+                    ant->prox = atual->prox;
+                
+                aux = atual;
+                atual = atual->prox;
+                free(aux);
+            }
+            else
+            {
+                ant = atual;
+                atual = atual->prox;
+            }
+        
+        }
+    }
+
+    //remove a lista de adjacencias do vertice removido
+    atual = g->lista[v];
+    while (atual != NULL)
+    {
+        aux = atual;
+        atual = atual->prox;
+        free(aux);
+    }
+
+    g->lista[v] = NULL;
+
+    return 1;
+}
+
 int **criarMatrizAdj(Grafo *g)
 {
     if (g == NULL || g->GRF_SIZE <= 0)
@@ -139,7 +189,6 @@ int **criarMatrizAdj(Grafo *g)
 
 void mostraGrafo(Grafo *g)
 {
-    printf("\nV => (peso, destino) -> ...\n\n");
     for (int i = 0; i < g->GRF_SIZE; i++)
     {
         No *atual = g->lista[i];
@@ -397,6 +446,54 @@ int detectarCiclo(Grafo *g)
     {
         return detectarCicloDirecionado(g);
     }
+}
+
+int pertence(int *v, int a, int valor)
+{
+    if (v[a - 1] < 0)
+        return 0;
+
+    for (int i = a - 1; i >= 0 ; i--)
+        if(valor == v[i])
+            return 1;
+
+    return 0;
+}
+
+
+int verticeSemSucessor(Grafo* g, int *v)
+{
+
+        for (int j = 0; j < g->GRF_SIZE; j++)
+        {
+
+            No* atual = g->lista[j];
+
+            if (atual == NULL && !pertence(v, g->GRF_SIZE, j))
+                return j;
+        }
+            
+}
+
+int* ordenacaoTopologica(Grafo* g)
+{
+    if (ehNaoDirecionado(g) || detectarCiclo(g))
+        return NULL;
+
+    int* v = (int*)malloc(g->GRF_SIZE*sizeof(int));
+    v[g->GRF_SIZE - 1] = -1;
+
+    for(int i = g->GRF_SIZE - 1; i >= 0  ; i--)
+    {
+        int VSS = verticeSemSucessor(g, v);
+
+        v[i] = VSS;
+
+        removerVertice(g, VSS);
+    }
+
+    return v;
+    
 }
 
 void freeGrafo(Grafo *g)

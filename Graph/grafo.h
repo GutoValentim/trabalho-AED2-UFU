@@ -8,6 +8,7 @@ Grafo* lerGrafoArquivo(const char *nomeArquivo);
 int relacaoExiste(Grafo* g, int v1, int v2);
 int criaRelacao(Grafo* g, int v1, int v2, int p);
 int** criarMatrizAdj(Grafo* g);
+int removerVertice(Grafo* g, int v);
 
 void mostraGrafo(Grafo* g);
 void mostraPersonalizado(Grafo* g, char* l);
@@ -16,6 +17,8 @@ void mostraMatrizAdjPerso(Grafo* g, int** m, char* l);
 
 int ehNaoDirecionado(Grafo *g);
 int detectarCiclo(Grafo* g);
+
+int* ordenacaoTopologica(Grafo* g);
 
 void freeGrafo(Grafo* g);
 void freeMatriz(Grafo* g, int** m);
