@@ -19,6 +19,7 @@ int ehNaoDirecionado(Grafo *g);
 int detectarCiclo(Grafo* g);
 
 int* ordenacaoTopologica(Grafo* g);
+void printaOrdTopologica(int *v, Grafo *g);
 
 void freeGrafo(Grafo* g);
 void freeMatriz(Grafo* g, int** m);

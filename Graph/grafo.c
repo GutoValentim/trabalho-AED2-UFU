@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <locale.h>
 #include "grafo.h"
 
 typedef struct no
@@ -480,8 +481,8 @@ int* ordenacaoTopologica(Grafo* g)
     if (ehNaoDirecionado(g) || detectarCiclo(g))
         return NULL;
 
-    int* v = (int*)malloc(g->GRF_SIZE*sizeof(int));
-    v[g->GRF_SIZE - 1] = -1;
+    int* v = (int*)malloc((g->GRF_SIZE+1)*sizeof(int));
+    v[g->GRF_SIZE] = -1;
 
     for(int i = g->GRF_SIZE - 1; i >= 0  ; i--)
     {
@@ -572,4 +573,24 @@ void freeMatriz(Grafo *g, int **m)
         free(m[i]);
 
     free(m);
+}
+
+void printaOrdTopologica(int *v, Grafo *g) {    //a função utiliza o vetor retornado pela ordenação topológica e printa o resultado
+    setlocale(LC_ALL, "");
+
+    printf("=== ORDENAÇÃO TOPOLÓGICA ===\n");
+    printf("Ordem: ");
+
+    if(v == NULL) {
+        printf("Não foi possível gerar a ordenação.\n");
+        return;
+    }
+
+    for(int i=0; i < g->GRF_SIZE; i++) {
+        if(v[i+1] == v[g->GRF_SIZE])
+            printf("%d", v[i]);
+        else
+            printf("%d -> ", v[i]);
+    }
+    printf("\n");
 }
